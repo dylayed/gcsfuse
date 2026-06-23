@@ -24,6 +24,16 @@ explicit_dir:
           hns: false
           zonal: false
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: false
+            different_zone: false
+        run_on_gke: true
 
 implicit_dir:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -35,6 +45,16 @@ implicit_dir:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
       - flags:
           - "--implicit-dirs,--client-protocol=grpc"
@@ -58,12 +78,34 @@ list_large_dir:
         run_on_gke: true
         run: TestListLargeDirWithKernelListCache
       - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--stat-cache-ttl=0,--kernel-list-cache-ttl-secs=-1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+        run: TestListLargeDirWithKernelListCache
+      - flags:
           - "--enable-metadata-prefetch,--implicit-dirs"
           - "--client-protocol=grpc,--enable-metadata-prefetch,--implicit-dirs"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+        run: TestListLargeDirWithoutKernelListCache
+      - flags:
+          - "--enable-experimental-pirlo,--enable-metadata-prefetch,--implicit-dirs"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
         run: TestListLargeDirWithoutKernelListCache
 operations:
@@ -81,6 +123,17 @@ operations:
           hns: true
           zonal: true
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=0,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=-1,--implicit-dirs,--enable-metadata-prefetch"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 write_large_files:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -97,6 +150,28 @@ write_large_files:
           hns: true
           zonal: true
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--write-max-blocks-per-file=2,--write-global-max-blocks=5"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: true
+          hns:
+            same_zone: true
+            different_zone: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--write-max-blocks-per-file=2,--write-global-max-blocks=5"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 gzip:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -109,6 +184,16 @@ gzip:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--sequential-read-size-mb=1,--implicit-dirs"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
 
 read_large_files:
@@ -134,6 +219,19 @@ read_large_files:
           hns: false
           zonal: true
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs"
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=700,--file-cache-cache-file-for-range-read,--cache-dir=/gcsfuse-tmp/read_large_files,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/read_large_files,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--implicit-dirs,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 readonly:
   - mounted_directory: "${MOUNTED_DIR}" # To be passed by GKE after mounting
@@ -148,6 +246,18 @@ readonly:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--o=ro,--implicit-dirs"
+          - "--enable-experimental-pirlo,--file-mode=544,--dir-mode=544,--implicit-dirs"
+          - "--enable-experimental-pirlo,--o=ro,--implicit-dirs,--cache-dir=/gcsfuse-tmp/readonly,--file-cache-max-size-mb=3,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
 
 rename_dir_limit:
@@ -170,6 +280,27 @@ rename_dir_limit:
           flat: false
           hns: true
           zonal: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--rename-dir-limit=3,--implicit-dirs"
+          - "--enable-experimental-pirlo,--rename-dir-limit=3"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: false
+            different_zone: false
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo"
+        run_on_pirlo:
+          flat:
+            same_zone: false
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
 
 local_file:
@@ -194,6 +325,21 @@ local_file:
           hns: true
           zonal: false
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--implicit-dirs,--rename-dir-limit=3,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--implicit-dirs,--rename-dir-limit=3,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--rename-dir-limit=3,--write-block-size-mb=1,--write-max-blocks-per-file=2,--write-global-max-blocks=0"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--rename-dir-limit=3,--write-block-size-mb=1,--write-max-blocks-per-file=2,--write-global-max-blocks=0"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--rename-dir-limit=3,--write-block-size-mb=1,--write-max-blocks-per-file=2,--write-global-max-blocks=-1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--rename-dir-limit=3,--write-block-size-mb=1,--write-max-blocks-per-file=2,--write-global-max-blocks=-1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 streaming_writes:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -207,6 +353,17 @@ streaming_writes:
           hns: true
           zonal: true
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--rename-dir-limit=3,--write-block-size-mb=1,--write-max-blocks-per-file=2,--write-global-max-blocks=-1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--rename-dir-limit=3,--write-block-size-mb=1,--write-max-blocks-per-file=2,--write-global-max-blocks=-1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 cloud_profiler:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -219,6 +376,16 @@ cloud_profiler:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-cloud-profiler,--cloud-profiler-cpu,--cloud-profiler-heap,--cloud-profiler-goroutines,--cloud-profiler-mutex,--cloud-profiler-allocated-heap,--cloud-profiler-label=${PROFILE_LABEL},--cloud-profiler-service-name=${PROFILE_SERVICE_NAME}"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
 
 requester_pays_bucket:
@@ -254,6 +421,18 @@ read_cache:
         run: TestSmallCacheTTLTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=10,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestSmallCacheTTLTest,--log-file=/gcsfuse-tmp/TestSmallCacheTTLTest.log,--log-severity=TRACE,--implicit-dirs,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=10,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestSmallCacheTTLTest,--log-file=/gcsfuse-tmp/TestSmallCacheTTLTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestSmallCacheTTLTest
+        run_on_gke: true
+      - flags:
           - "--file-cache-max-size-mb=9,--file-cache-cache-file-for-range-read,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--file-cache-enable-parallel-downloads=false,--implicit-dirs,--enable-kernel-reader=false"
           - "--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--file-cache-max-size-mb=9,--file-cache-cache-file-for-range-read,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--file-cache-enable-parallel-downloads=false,--implicit-dirs,--o=ro,--enable-kernel-reader=false"
@@ -269,12 +448,37 @@ read_cache:
         run: TestReadOnlyTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=9,--file-cache-cache-file-for-range-read,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--file-cache-enable-parallel-downloads=false,--implicit-dirs,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=9,--file-cache-cache-file-for-range-read,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--file-cache-enable-parallel-downloads=false,--implicit-dirs,--o=ro,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestReadOnlyTest,--log-file=/gcsfuse-tmp/TestReadOnlyTest.log,--log-severity=TRACE,--o=ro,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestReadOnlyTest
+        run_on_gke: true
+      - flags:
           - "--implicit-dirs,--file-cache-max-size-mb=15,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestRangeReadTest,--log-file=/gcsfuse-tmp/TestRangeReadTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--implicit-dirs,--file-cache-max-size-mb=15,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestRangeReadTest,--log-file=/gcsfuse-tmp/TestRangeReadTest.log,--log-severity=TRACE,--client-protocol=grpc,--enable-kernel-reader=false"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: TestRangeReadTest
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=15,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestRangeReadTest,--log-file=/gcsfuse-tmp/TestRangeReadTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestRangeReadTest
         run_on_gke: true
       - flags:
@@ -287,6 +491,17 @@ read_cache:
         run: TestRangeReadWithParallelDownloadsTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=15,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestRangeReadWithParallelDownloadsTest,--log-file=/gcsfuse-tmp/TestRangeReadWithParallelDownloadsTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+        run: TestRangeReadWithParallelDownloadsTest
+      - flags:
           - "--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestLocalModificationTest,--log-file=/gcsfuse-tmp/TestLocalModificationTest.log,--log-severity=TRACE,--implicit-dirs,--enable-kernel-reader=false"
           - "--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestLocalModificationTest,--log-file=/gcsfuse-tmp/TestLocalModificationTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestLocalModificationTest,--log-file=/gcsfuse-tmp/TestLocalModificationTest.log,--log-severity=TRACE,--implicit-dirs,--client-protocol=grpc,--enable-kernel-reader=false"
@@ -298,6 +513,18 @@ read_cache:
         run: TestLocalModificationTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestLocalModificationTest,--log-file=/gcsfuse-tmp/TestLocalModificationTest.log,--log-severity=TRACE,--implicit-dirs,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestLocalModificationTest,--log-file=/gcsfuse-tmp/TestLocalModificationTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+        run: TestLocalModificationTest
+      - flags:
           - "--stat-cache-ttl=0s,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestDisabledCacheTTLTest,--log-file=/gcsfuse-tmp/TestDisabledCacheTTLTest.log,--log-severity=TRACE,--implicit-dirs,--enable-kernel-reader=false"
           - "--stat-cache-ttl=0s,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestDisabledCacheTTLTest,--log-file=/gcsfuse-tmp/TestDisabledCacheTTLTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--stat-cache-ttl=0s,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestDisabledCacheTTLTest,--log-file=/gcsfuse-tmp/TestDisabledCacheTTLTest.log,--log-severity=TRACE,--implicit-dirs,--client-protocol=grpc,--enable-kernel-reader=false"
@@ -306,6 +533,18 @@ read_cache:
           flat: true
           hns: true
           zonal: true
+        run: TestDisabledCacheTTLTest
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--stat-cache-ttl=0s,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestDisabledCacheTTLTest,--log-file=/gcsfuse-tmp/TestDisabledCacheTTLTest.log,--log-severity=TRACE,--implicit-dirs,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--stat-cache-ttl=0s,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestDisabledCacheTTLTest,--log-file=/gcsfuse-tmp/TestDisabledCacheTTLTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestDisabledCacheTTLTest
         run_on_gke: true
       - flags:
@@ -319,6 +558,19 @@ read_cache:
           flat: true
           hns: true
           zonal: true
+        run: TestCacheFileForRangeReadTrueTest
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=50,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestCacheFileForRangeReadTrueTest,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadTrueTest.log,--log-severity=TRACE,--implicit-dirs,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=50,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestCacheFileForRangeReadTrueTest,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadTrueTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=50,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestCacheFileForRangeReadTrueTest,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadTrueTest.log,--log-severity=TRACE,--file-cache-enable-o-direct,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestCacheFileForRangeReadTrueTest
         run_on_gke: true
       #        TODO: Enable Ram cache tests after bug b/383682524 is fixed
@@ -344,6 +596,17 @@ read_cache:
           zonal: true
         run: TestCacheFileForRangeReadFalseTest
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=50,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestCacheFileForRangeReadFalseTest,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadFalseTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+        run: TestCacheFileForRangeReadFalseTest
       #      - flags:
       #          - "--file-cache-max-size-mb=50,--file-cache-enable-parallel-downloads=false,--cache-dir=/dev/shm/TestCacheFileForRangeReadFalseWithRamCache,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadFalseWithRamCache.log,--log-severity=TRACE"
       #          - "--file-cache-max-size-mb=50,--file-cache-enable-parallel-downloads=false,--cache-dir=/dev/shm/TestCacheFileForRangeReadFalseWithRamCache,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadFalseWithRamCache.log,--log-severity=TRACE,--client-protocol=grpc"
@@ -362,6 +625,18 @@ read_cache:
           flat: true
           hns: true
           zonal: true
+        run: TestCacheFileForRangeReadFalseWithParallelDownloads
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=50,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestCacheFileForRangeReadFalseWithParallelDownloads,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadFalseWithParallelDownloads.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=50,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestCacheFileForRangeReadFalseWithParallelDownloads,--log-file=/gcsfuse-tmp/TestCacheFileForRangeReadFalseWithParallelDownloads.log,--log-severity=TRACE,--file-cache-enable-o-direct,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestCacheFileForRangeReadFalseWithParallelDownloads
         run_on_gke: true
       #      - flags:
@@ -385,6 +660,17 @@ read_cache:
         run: TestJobChunkTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=48,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestJobChunkTest,--log-file=/gcsfuse-tmp/TestJobChunkTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestJobChunkTest
+        run_on_gke: true
+      - flags:
           # with unlimited max parallel downloads.
           - "--file-cache-max-size-mb=48,--file-cache-enable-parallel-downloads,--file-cache-parallel-downloads-per-file=4,--file-cache-max-parallel-downloads=-1,--file-cache-download-chunk-size-mb=4,--file-cache-enable-crc,--cache-dir=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads,--log-file=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--file-cache-max-size-mb=48,--file-cache-enable-parallel-downloads,--file-cache-parallel-downloads-per-file=4,--file-cache-max-parallel-downloads=-1,--file-cache-download-chunk-size-mb=4,--file-cache-enable-crc,--cache-dir=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads,--log-file=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads.log,--log-severity=TRACE,--client-protocol=grpc,--enable-kernel-reader=false"
@@ -399,6 +685,19 @@ read_cache:
           flat: true
           hns: true
           zonal: true
+        run: TestJobChunkTestWithParallelDownloads
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=48,--file-cache-enable-parallel-downloads,--file-cache-parallel-downloads-per-file=4,--file-cache-max-parallel-downloads=-1,--file-cache-download-chunk-size-mb=4,--file-cache-enable-crc,--cache-dir=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads,--log-file=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=48,--file-cache-enable-parallel-downloads,--file-cache-parallel-downloads-per-file=4,--file-cache-max-parallel-downloads=9,--file-cache-download-chunk-size-mb=4,--file-cache-enable-crc,--cache-dir=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads,--log-file=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-max-size-mb=48,--file-cache-enable-parallel-downloads,--file-cache-parallel-downloads-per-file=4,--file-cache-max-parallel-downloads=2,--file-cache-download-chunk-size-mb=4,--file-cache-enable-crc,--cache-dir=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads,--log-file=/gcsfuse-tmp/TestJobChunkTestWithParallelDownloads.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestJobChunkTestWithParallelDownloads
         run_on_gke: true
       - flags:
@@ -418,6 +717,20 @@ read_cache:
         run: TestCacheFileForExcludeRegexTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--file-cache-exclude-regex=.,--file-cache-max-size-mb=50,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest,--log-file=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-exclude-regex=.,--file-cache-max-size-mb=50,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest,--log-file=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-exclude-regex=^${BUCKET_NAME}/,--file-cache-max-size-mb=50,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest,--log-file=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-include-regex=^${BUCKET_NAME}/,--file-cache-exclude-regex=^${BUCKET_NAME}/,--file-cache-max-size-mb=50,--file-cache-cache-file-for-range-read,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest,--log-file=/gcsfuse-tmp/TestCacheFileForExcludeRegexTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestCacheFileForExcludeRegexTest
+        run_on_gke: true
+      - flags:
           - "--implicit-dirs,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestRemountTest,--log-file=/gcsfuse-tmp/TestRemountTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--implicit-dirs,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestRemountTest,--log-file=/gcsfuse-tmp/TestRemountTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
           - "--implicit-dirs,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestRemountTest,--log-file=/gcsfuse-tmp/TestRemountTest.log,--log-severity=TRACE,--client-protocol=grpc,--enable-kernel-reader=false"
@@ -426,6 +739,18 @@ read_cache:
           flat: true
           hns: true
           zonal: true
+        run: TestRemountTest
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads=false,--cache-dir=/gcsfuse-tmp/TestRemountTest,--log-file=/gcsfuse-tmp/TestRemountTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--implicit-dirs,--file-cache-max-size-mb=9,--file-cache-enable-parallel-downloads,--cache-dir=/gcsfuse-tmp/TestRemountTest,--log-file=/gcsfuse-tmp/TestRemountTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestRemountTest
         run_on_gke: false
       - flags:
@@ -440,11 +765,34 @@ read_cache:
         run: TestCacheFileForIncludeRegexTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--file-cache-include-regex=^${BUCKET_NAME}/.*ReadCacheTest.*/foo*,--file-cache-max-size-mb=9,--cache-dir=/gcsfuse-tmp/TestCacheFileForIncludeRegexTest,--log-file=/gcsfuse-tmp/TestCacheFileForIncludeRegexTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--file-cache-include-regex=^${BUCKET_NAME}/.*ReadCacheTest.*/foo*,--file-cache-exclude-regex=invalid,--file-cache-max-size-mb=9,--cache-dir=/gcsfuse-tmp/TestCacheFileForIncludeRegexTest,--log-file=/gcsfuse-tmp/TestCacheFileForIncludeRegexTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestCacheFileForIncludeRegexTest
+        run_on_gke: true
+      - flags:
           - "--file-cache-experimental-enable-chunk-cache=true,--file-cache-download-chunk-size-mb=10,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/TestChunkCacheTest,--log-file=/gcsfuse-tmp/TestChunkCacheTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: TestChunkCacheTest
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--file-cache-experimental-enable-chunk-cache=true,--file-cache-download-chunk-size-mb=10,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/TestChunkCacheTest,--log-file=/gcsfuse-tmp/TestChunkCacheTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestChunkCacheTest
         run_on_gke: true
       - flags:
@@ -456,11 +804,33 @@ read_cache:
         run: TestChunkCacheDisabledTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--file-cache-experimental-enable-chunk-cache=false,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/TestChunkCacheDisabledTest,--log-file=/gcsfuse-tmp/TestChunkCacheDisabledTest.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestChunkCacheDisabledTest
+        run_on_gke: true
+      - flags:
           - "--file-cache-experimental-enable-chunk-cache=true,--file-cache-download-chunk-size-mb=10,--file-cache-max-size-mb=15,--cache-dir=/gcsfuse-tmp/TestChunkCacheEviction,--log-file=/gcsfuse-tmp/TestChunkCacheEviction.log,--log-severity=TRACE,--enable-kernel-reader=false"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: TestChunkCacheEviction
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--file-cache-experimental-enable-chunk-cache=true,--file-cache-download-chunk-size-mb=10,--file-cache-max-size-mb=15,--cache-dir=/gcsfuse-tmp/TestChunkCacheEviction,--log-file=/gcsfuse-tmp/TestChunkCacheEviction.log,--log-severity=TRACE,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestChunkCacheEviction
         run_on_gke: true
 
@@ -478,6 +848,18 @@ stale_handle:
         run: "TestStaleHandleStreamingWritesEnabled"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--metadata-cache-ttl-secs=0,--write-block-size-mb=1,--write-max-blocks-per-file=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--metadata-cache-ttl-secs=0,--write-block-size-mb=1,--write-max-blocks-per-file=1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "TestStaleHandleStreamingWritesEnabled"
+        run_on_gke: true
+      - flags:
           - "--metadata-cache-ttl-secs=0,--enable-streaming-writes=false"
           - "--metadata-cache-ttl-secs=0,--enable-streaming-writes=false,--client-protocol=grpc"
         compatible:
@@ -486,6 +868,18 @@ stale_handle:
           zonal: true
         run: "TestStaleHandleStreamingWritesDisabled"
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--metadata-cache-ttl-secs=0,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--metadata-cache-ttl-secs=0,--enable-streaming-writes=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+        run: "TestStaleHandleStreamingWritesDisabled"
 
 readdirplus:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -500,6 +894,17 @@ readdirplus:
         run: TestReaddirplusWithDentryCacheTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--experimental-enable-readdirplus,--experimental-enable-dentry-cache,--log-file=/gcsfuse-tmp/TestReaddirplusWithDentryCacheTest.log,--log-severity=TRACE"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestReaddirplusWithDentryCacheTest
+        run_on_gke: true
+      - flags:
           - "--implicit-dirs,--experimental-enable-readdirplus,--log-file=/gcsfuse-tmp/TestReaddirplusWithoutDentryCacheTest.log,--log-severity=TRACE"
         compatible:
           flat: true
@@ -507,6 +912,17 @@ readdirplus:
           zonal: true
         run: TestReaddirplusWithoutDentryCacheTest
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--experimental-enable-readdirplus,--log-file=/gcsfuse-tmp/TestReaddirplusWithoutDentryCacheTest.log,--log-severity=TRACE"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+        run: TestReaddirplusWithoutDentryCacheTest
 
 inactive_stream_timeout:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -522,11 +938,33 @@ inactive_stream_timeout:
         run: TestTimeoutEnabledSuite
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--read-inactive-stream-timeout=1s,--log-format=json,--log-file=/gcsfuse-tmp/TestTimeoutEnabledSuite.log"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestTimeoutEnabledSuite
+        run_on_gke: true
+      - flags:
           - "--read-inactive-stream-timeout=0s,--client-protocol=http1,--log-format=json,--log-file=/gcsfuse-tmp/TestTimeoutDisabledSuite.log"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: TestTimeoutDisabledSuite
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--read-inactive-stream-timeout=0s,--log-format=json,--log-file=/gcsfuse-tmp/TestTimeoutDisabledSuite.log"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestTimeoutDisabledSuite
         run_on_gke: true
 
@@ -545,6 +983,17 @@ benchmarking:
         run: "Benchmark_Stat"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--stat-cache-ttl=0"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "Benchmark_Stat"
+        run_on_gke: true
+      - flags:
           - "--stat-cache-ttl=0,--enable-atomic-rename-object"
           - "--stat-cache-ttl=0,--enable-atomic-rename-object,--client-protocol=grpc"
         compatible:
@@ -554,12 +1003,34 @@ benchmarking:
         run: "Benchmark_Rename"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--stat-cache-ttl=0,--enable-atomic-rename-object"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "Benchmark_Rename"
+        run_on_gke: true
+      - flags:
           - "--stat-cache-ttl=0"
           - "--client-protocol=grpc,--stat-cache-ttl=0"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: "Benchmark_Delete"
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--stat-cache-ttl=0"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "Benchmark_Delete"
         run_on_gke: true
 
@@ -576,11 +1047,33 @@ dentry_cache:
         run: TestStatWithDentryCacheEnabledTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--experimental-enable-dentry-cache,--metadata-cache-ttl-secs=2"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestStatWithDentryCacheEnabledTest
+        run_on_gke: true
+      - flags:
           - "--implicit-dirs,--experimental-enable-dentry-cache,--metadata-cache-ttl-secs=1000"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: TestDeleteOperationTest
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--experimental-enable-dentry-cache,--metadata-cache-ttl-secs=1000"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestDeleteOperationTest
         run_on_gke: true
       - flags:
@@ -591,6 +1084,17 @@ dentry_cache:
           zonal: true
         run: TestNotifierTest
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--experimental-enable-dentry-cache,--metadata-cache-ttl-secs=1000"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestNotifierTest
+        run_on_gke: true
 
 read_gcs_algo:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -598,11 +1102,21 @@ read_gcs_algo:
     configs:
       - flags:
           # Do not enable fileCache as we want to test gcs read flow.
-          - "--implicit-dirs"
+          - "--implicit-dirs,--enable-kernel-reader=false"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
 
 unfinalized_object:
@@ -619,6 +1133,18 @@ unfinalized_object:
         run: TestUnfinalizedObjectReadTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=-1"
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=-1,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestUnfinalizedObjectReadTest
+        run_on_gke: true
+      - flags:
           - "--metadata-cache-ttl-secs=0"
           - "--metadata-cache-ttl-secs=0,--enable-kernel-reader=false"
         compatible:
@@ -628,12 +1154,36 @@ unfinalized_object:
         run: TestUnfinalizedObjectOperationTest
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=0"
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=0,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestUnfinalizedObjectOperationTest
+        run_on_gke: true
+      - flags:
           - "--metadata-cache-ttl-secs=2"
           - "--metadata-cache-ttl-secs=2,--enable-kernel-reader=false"
         compatible:
           flat: false
           hns: false
           zonal: true
+        run: TestUnfinalizedObjectTailingReadTest
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=2"
+          - "--enable-experimental-pirlo,--metadata-cache-ttl-secs=2,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestUnfinalizedObjectTailingReadTest
         run_on_gke: true
 
@@ -658,6 +1208,23 @@ interrupt:
           hns: true
           zonal: true
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--enable-streaming-writes"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--enable-streaming-writes"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--implicit-dirs,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--implicit-dirs,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--ignore-interrupts,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--ignore-interrupts,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--ignore-interrupts=false,--enable-streaming-writes=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=false,--ignore-interrupts=false,--enable-streaming-writes=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 log_rotation:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -671,55 +1238,97 @@ log_rotation:
           hns: true
           zonal: true
         run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo,--log-file=/gcsfuse-tmp/TestLogRotation.log,--log-rotate-max-file-size-mb=2,--log-rotate-backup-file-count=2,--log-rotate-compress=false,--log-severity=trace"
+          - "--enable-experimental-pirlo,--log-file=/gcsfuse-tmp/TestLogRotation.log,--log-rotate-max-file-size-mb=2,--log-rotate-backup-file-count=2,--log-rotate-compress,--log-severity=trace"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
 
 readonly_creds:
-- mounted_directory: "${MOUNTED_DIR}"
-  test_bucket: "${BUCKET_NAME}"
-  configs:
-    - flags:
-      - "--implicit-dirs=true"
-      - "--implicit-dirs=false"
-      compatible:
-        flat: true
-        hns: true
-        zonal: true
-      run_on_gke: false
+  - mounted_directory: "${MOUNTED_DIR}"
+    test_bucket: "${BUCKET_NAME}"
+    configs:
+      - flags:
+          - "--implicit-dirs=true"
+          - "--implicit-dirs=false"
+        compatible:
+          flat: true
+          hns: true
+          zonal: true
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs=true"
+          - "--enable-experimental-pirlo,--implicit-dirs=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
 
 mount_timeout:
-- mounted_directory: "${MOUNTED_DIR}"
-  test_bucket: "${BUCKET_NAME}"
-  configs:
-    - flags:
-      - ""
-      compatible:
-        flat: true
-        hns: true
-        zonal: true
-      run_on_gke: false
+  - mounted_directory: "${MOUNTED_DIR}"
+    test_bucket: "${BUCKET_NAME}"
+    configs:
+      - flags:
+          - ""
+        compatible:
+          flat: true
+          hns: true
+          zonal: true
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
 
 release_version:
-- mounted_directory: "${MOUNTED_DIR}"
-  test_bucket: "${BUCKET_NAME}"
-  configs:
-    - flags:
-      - ""
-      compatible:
-        flat: true
-        hns: true
-        zonal: true
-      run_on_gke: false
+  - mounted_directory: "${MOUNTED_DIR}"
+    test_bucket: "${BUCKET_NAME}"
+    configs:
+      - flags:
+          - ""
+        compatible:
+          flat: true
+          hns: true
+          zonal: true
+        run_on_gke: false
 
 mounting:
-- mounted_directory: "${MOUNTED_DIR}"
-  test_bucket: "${BUCKET_NAME}"
-  configs:
-    - flags:
-      - ""
-      compatible:
-        flat: true
-        hns: true
-        zonal: true
-      run_on_gke: false
+  - mounted_directory: "${MOUNTED_DIR}"
+    test_bucket: "${BUCKET_NAME}"
+    configs:
+      - flags:
+          - ""
+        compatible:
+          flat: true
+          hns: true
+          zonal: true
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
 
 flag_optimizations:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -733,6 +1342,17 @@ flag_optimizations:
           hns: true
           zonal: true
         run_on_gke: false
+      - run: TestMountFails
+        flags:
+          - "--enable-experimental-pirlo,--profile=unknown-profile"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
       - run: TestImplicitDirsNotEnabled
         flags:
           - "--machine-type=low-end-machine"
@@ -740,6 +1360,14 @@ flag_optimizations:
           flat: true
           hns: false
           zonal: false
+        run_on_gke: true
+      - run: TestImplicitDirsNotEnabled
+        flags:
+          - "--enable-experimental-pirlo,--machine-type=low-end-machine"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
       - run: TestRenameDirLimitNotSet
         flags:
@@ -750,6 +1378,16 @@ flag_optimizations:
           flat: true
           hns: false
           zonal: false
+        run_on_gke: true
+      - run: TestRenameDirLimitNotSet
+        flags:
+          - "--enable-experimental-pirlo,--machine-type=low-end-machine"
+          - "--enable-experimental-pirlo,--profile=aiml-training"
+          - "--enable-experimental-pirlo,--profile=aiml-serving"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
       - run: TestImplicitDirsEnabled
         flags:
@@ -765,6 +1403,20 @@ flag_optimizations:
           hns: false
           zonal: false
         run_on_gke: true
+      - run: TestImplicitDirsEnabled
+        flags:
+          - "--enable-experimental-pirlo,--machine-type=a3-highgpu-8g"
+          - "--enable-experimental-pirlo,--profile=aiml-training"
+          - "--enable-experimental-pirlo,--profile=aiml-serving"
+          - "--enable-experimental-pirlo,--profile=aiml-checkpointing"
+          - "--enable-experimental-pirlo,--machine-type=low-end-machine,--profile=aiml-training"
+          - "--enable-experimental-pirlo,--machine-type=low-end-machine,--profile=aiml-serving"
+          - "--enable-experimental-pirlo,--machine-type=low-end-machine,--profile=aiml-checkpointing"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
       - run: TestRenameDirLimitSet
         flags:
           - "--machine-type=a3-highgpu-8g"
@@ -775,6 +1427,16 @@ flag_optimizations:
           hns: false
           zonal: false
         run_on_gke: true
+      - run: TestRenameDirLimitSet
+        flags:
+          - "--enable-experimental-pirlo,--machine-type=a3-highgpu-8g"
+          - "--enable-experimental-pirlo,--profile=aiml-checkpointing"
+          - "--enable-experimental-pirlo,--machine-type=low-end-machine,--profile=aiml-checkpointing"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
       - run: TestZonalBucketOptimizations
         flags:
           - "--log-severity=trace"
@@ -782,6 +1444,17 @@ flag_optimizations:
           flat: false
           hns: false
           zonal: true
+        run_on_gke: false
+      - run: TestZonalBucketOptimizations
+        flags:
+          - "--enable-experimental-pirlo,--log-severity=trace"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: false
       - run: TestZonalBucketOptimizations_ExplicitOverrides
         flags:
@@ -791,6 +1464,17 @@ flag_optimizations:
           hns: false
           zonal: true
         run_on_gke: false
+      - run: TestZonalBucketOptimizations_ExplicitOverrides
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--max-read-ahead-kb=2048,--max-background=50,--congestion-threshold=30,--log-severity=trace"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
       - run: TestZonalBucketOptimizations_Dynamic
         flags:
           - "--log-severity=trace"
@@ -798,6 +1482,17 @@ flag_optimizations:
           flat: false
           hns: false
           zonal: true
+        run_on_gke: false
+      - run: TestZonalBucketOptimizations_Dynamic
+        flags:
+          - "--enable-experimental-pirlo,--log-severity=trace"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: false
       - run: TestKernelReader_DefaultAndPrecedence
         # Tests that kernel reader is used by default and takes precedence over buffered reader and file cache.
@@ -811,6 +1506,20 @@ flag_optimizations:
           hns: false
           zonal: true
         run_on_gke: false
+      - run: TestKernelReader_DefaultAndPrecedence
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace"
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/TestKernelReader_DefaultAndPrecedence_FileCache"
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace,--enable-buffered-read=true"
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace,--enable-buffered-read=true,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/TestKernelReader_DefaultAndPrecedence_Both"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
       - run: TestFileCache_KernelReaderDisabled
         # Tests that file cache is used when kernel reader is explicitly disabled.
         flags:
@@ -819,6 +1528,17 @@ flag_optimizations:
           flat: false
           hns: false
           zonal: true
+        run_on_gke: false
+      - run: TestFileCache_KernelReaderDisabled
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace,--enable-kernel-reader=false,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/TestFileCache_KernelReaderDisabled"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: false
       - run: TestBufferedReader_KernelReaderDisabled
         # Tests that buffered reader is used when kernel reader is explicitly disabled.
@@ -829,6 +1549,17 @@ flag_optimizations:
           hns: false
           zonal: true
         run_on_gke: false
+      - run: TestBufferedReader_KernelReaderDisabled
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace,--enable-kernel-reader=false,--enable-buffered-read"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
       - run: TestKernelReader_Dynamic
         flags:
           - "--implicit-dirs,--log-severity=trace"
@@ -836,6 +1567,17 @@ flag_optimizations:
           flat: false
           hns: false
           zonal: true
+        run_on_gke: false
+      - run: TestKernelReader_Dynamic
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--log-severity=trace"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: false
 
 unsupported_path:
@@ -856,6 +1598,16 @@ unsupported_path:
           hns: true
           zonal: true
         run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--enable-unsupported-path-support,--rename-dir-limit=200,--metadata-cache-negative-ttl-secs=0"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 kernel_list_cache:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -871,6 +1623,17 @@ kernel_list_cache:
         run: "TestInfiniteKernelListCacheTest"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=-1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "TestInfiniteKernelListCacheTest"
+        run_on_gke: true
+      - flags:
           # Note: metadata cache is disabled to avoid cache consistency issue between gcsfuse cache and kernel cache. As
           # gcsfuse cache might hold the entry which already became stale due to delete operation.
           - "--kernel-list-cache-ttl-secs=-1,--metadata-cache-ttl-secs=0,--metadata-cache-negative-ttl-secs=0"
@@ -878,6 +1641,17 @@ kernel_list_cache:
           flat: true
           hns: true
           zonal: true
+        run: "TestInfiniteKernelListCacheDeleteDirTest"
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=-1,--metadata-cache-ttl-secs=0,--metadata-cache-negative-ttl-secs=0"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "TestInfiniteKernelListCacheDeleteDirTest"
         run_on_gke: true
       - flags:
@@ -889,11 +1663,33 @@ kernel_list_cache:
         run: "TestFiniteKernelListCacheTest"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=5,--rename-dir-limit=10"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "TestFiniteKernelListCacheTest"
+        run_on_gke: true
+      - flags:
           - "--kernel-list-cache-ttl-secs=0,--stat-cache-ttl=0,--rename-dir-limit=10"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: "TestDisabledKernelListCacheTest"
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=0,--stat-cache-ttl=0,--rename-dir-limit=10"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "TestDisabledKernelListCacheTest"
         run_on_gke: true
 
@@ -910,6 +1706,17 @@ rapid_appends:
           hns: false
           zonal: true
         run_on_gke: true
+      - run: TestSingleMountAppendsTestSuite
+        flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
       - run: TestDualMountAppendsTestSuite
         flags:
           - "--write-block-size-mb=1"
@@ -919,6 +1726,19 @@ rapid_appends:
           flat: false
           hns: false
           zonal: true
+        run_on_gke: true
+      - run: TestDualMountAppendsTestSuite
+        flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+        secondary_flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
       - run: TestSingleMountReadsTestSuite
         flags:
@@ -934,6 +1754,24 @@ rapid_appends:
           flat: false
           hns: false
           zonal: true
+        run_on_gke: true
+      - run: TestSingleMountReadsTestSuite
+        flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=0" # NoCache
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70" # MetadataCache
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache,--metadata-cache-ttl-secs=0" # FileCache
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache" # MetadataAndFileCache
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=0,--enable-kernel-reader=false" # NoCacheWithoutKernelReader
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70,--enable-kernel-reader=false" # MetadataCacheWithMRDWrapperWithoutKernelReader
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache,--metadata-cache-ttl-secs=0,--enable-kernel-reader=false" # FileCacheWithoutKernelReader
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache,--enable-kernel-reader=false" # MetadataAndFileCacheWithoutKernelReader
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
       - run: TestDualMountReadsTestSuiteWithMetadataCache
         flags:
@@ -951,6 +1789,25 @@ rapid_appends:
           hns: false
           zonal: true
         run_on_gke: true
+      - run: TestDualMountReadsTestSuiteWithMetadataCache
+        flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache-primary"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=70,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache-primary,--enable-kernel-reader=false"
+        secondary_flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
       - run: TestDualMountReadsTestSuiteWithoutMetadataCache
         flags:
           - "--metadata-cache-ttl-secs=0"
@@ -967,6 +1824,25 @@ rapid_appends:
           hns: false
           zonal: true
         run_on_gke: true
+      - run: TestDualMountReadsTestSuiteWithoutMetadataCache
+        flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=0"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache-primary,--metadata-cache-ttl-secs=0"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--metadata-cache-ttl-secs=0,--enable-kernel-reader=false"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--file-cache-max-size-mb=-1,--cache-dir=/gcsfuse-tmp/cache-primary,--metadata-cache-ttl-secs=0,--enable-kernel-reader=false"
+        secondary_flags:
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+          - "--enable-experimental-pirlo,--enable-rapid-writes=true,--finalize-file-for-rapid=false,--write-block-size-mb=1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
 
 monitoring:
   - mounted_directory: "${MOUNTED_DIR}"
@@ -981,11 +1857,33 @@ monitoring:
         run: "TestPromOTELSuite"
         run_on_gke: false
       - flags:
+          - "--enable-experimental-pirlo,--prometheus-port=11190,--cache-dir=/gcsfuse-tmp/PromOTELSuite,--file-cache-max-size-mb=-1,--log-file=/gcsfuse-tmp/TestPromOTELSuite.log,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: false
+            different_zone: false
+        run: "TestPromOTELSuite"
+        run_on_gke: false
+      - flags:
           - "--prometheus-port=10190,--cache-dir=/gcsfuse-tmp/PromOTELSuite,--file-cache-max-size-mb=-1,--log-file=/gcsfuse-tmp/TestPromOTELSuite.log,--enable-kernel-reader=false"
         compatible:
           flat: false
           hns: true
           zonal: true
+        run: "TestPromOTELSuite"
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo,--prometheus-port=12190,--cache-dir=/gcsfuse-tmp/PromOTELSuite,--file-cache-max-size-mb=-1,--log-file=/gcsfuse-tmp/TestPromOTELSuite.log,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: false
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "TestPromOTELSuite"
         run_on_gke: false
       - flags:
@@ -997,11 +1895,33 @@ monitoring:
         run: "TestPromBufferedReadSuite"
         run_on_gke: false
       - flags:
+          - "--enable-experimental-pirlo,--prometheus-port=11191,--enable-buffered-read,--read-block-size-mb=4,--read-random-seek-threshold=2,--read-global-max-blocks=5,--read-min-blocks-per-handle=2,--read-start-blocks-per-handle=2,--log-file=/gcsfuse-tmp/TestPromBufferedReadSuite.log,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: false
+            different_zone: false
+        run: "TestPromBufferedReadSuite"
+        run_on_gke: false
+      - flags:
           - "--prometheus-port=10191,--enable-buffered-read,--read-block-size-mb=4,--read-random-seek-threshold=2,--read-global-max-blocks=5,--read-min-blocks-per-handle=2,--read-start-blocks-per-handle=2,--log-file=/gcsfuse-tmp/TestPromBufferedReadSuite.log,--enable-kernel-reader=false"
         compatible:
           flat: false
           hns: true
           zonal: true
+        run: "TestPromBufferedReadSuite"
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo,--prometheus-port=12191,--enable-buffered-read,--read-block-size-mb=4,--read-random-seek-threshold=2,--read-global-max-blocks=5,--read-min-blocks-per-handle=2,--read-start-blocks-per-handle=2,--log-file=/gcsfuse-tmp/TestPromBufferedReadSuite.log,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: false
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "TestPromBufferedReadSuite"
         run_on_gke: false
       - flags:
@@ -1013,6 +1933,17 @@ monitoring:
         run: "TestPromGrpcMetricsSuite"
         run_on_gke: false
       - flags:
+          - "--enable-experimental-pirlo,--experimental-enable-grpc-metrics,--prometheus-port=11192,--cache-dir=/gcsfuse-tmp/TestPromGrpcMetricsSuite,--file-cache-max-size-mb=-1,--log-file=/gcsfuse-tmp/TestPromGrpcMetricsSuite.log,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: false
+            different_zone: false
+        run: "TestPromGrpcMetricsSuite"
+        run_on_gke: false
+      - flags:
           - "--client-protocol=grpc,--experimental-enable-grpc-metrics,--prometheus-port=10192,--cache-dir=/gcsfuse-tmp/TestPromGrpcMetricsSuite,--file-cache-max-size-mb=-1,--log-file=/gcsfuse-tmp/TestPromGrpcMetricsSuite.log,--enable-kernel-reader=false"
         compatible:
           flat: false
@@ -1021,11 +1952,33 @@ monitoring:
         run: "TestPromGrpcMetricsSuite"
         run_on_gke: false
       - flags:
-          - "--prometheus-port=9193 --log-file=/gcsfuse-tmp/TestPromKernelReaderSuite.log"
+          - "--enable-experimental-pirlo,--experimental-enable-grpc-metrics,--prometheus-port=12192,--cache-dir=/gcsfuse-tmp/TestPromGrpcMetricsSuite,--file-cache-max-size-mb=-1,--log-file=/gcsfuse-tmp/TestPromGrpcMetricsSuite.log,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: false
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "TestPromGrpcMetricsSuite"
+        run_on_gke: false
+      - flags:
+          - "--prometheus-port=9193,--log-file=/gcsfuse-tmp/TestPromKernelReaderSuite.log"
         compatible:
           flat: false
           hns: false
           zonal: true
+        run: "TestPromKernelReaderSuite"
+        run_on_gke: false
+      - flags:
+          - "--enable-experimental-pirlo,--prometheus-port=12193,--log-file=/gcsfuse-tmp/TestPromKernelReaderSuite.log"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "TestPromKernelReaderSuite"
         run_on_gke: false
 
@@ -1041,6 +1994,17 @@ symlink_handling:
           hns: true
           zonal: true
         run_on_gke: true
+      - run: TestStandardSymlinksTestSuite
+        flags:
+          - "--enable-experimental-pirlo,--enable-standard-symlinks=true"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
       - run: TestLegacySymlinksTestSuite
         flags:
           - "--enable-standard-symlinks=false"
@@ -1048,6 +2012,17 @@ symlink_handling:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: true
+      - run: TestLegacySymlinksTestSuite
+        flags:
+          - "--enable-experimental-pirlo,--enable-standard-symlinks=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: true
 
 buffered_read:
@@ -1064,6 +2039,17 @@ buffered_read:
         run: TestSequentialReadSuite
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--enable-buffered-read,--read-block-size-mb=8,--read-max-blocks-per-handle=20,--read-start-blocks-per-handle=1,--read-min-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestBufferedReadSuite.log,--log-severity=TRACE"
+        run: TestSequentialReadSuite
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: true
+      - flags:
           - "--enable-buffered-read,--read-block-size-mb=8,--read-min-blocks-per-handle=2,--read-global-max-blocks=1,--read-max-blocks-per-handle=10,--read-start-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestInsufficientPoolCreationSuite.log,--log-severity=TRACE"
           - "--client-protocol=grpc,--enable-buffered-read,--read-block-size-mb=8,--read-min-blocks-per-handle=2,--read-global-max-blocks=1,--read-max-blocks-per-handle=10,--read-start-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestInsufficientPoolCreationSuite.log,--log-severity=TRACE"
         compatible:
@@ -1073,12 +2059,34 @@ buffered_read:
         run: TestInsufficientPoolCreationSuite
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--enable-buffered-read,--read-block-size-mb=8,--read-min-blocks-per-handle=2,--read-global-max-blocks=1,--read-max-blocks-per-handle=10,--read-start-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestInsufficientPoolCreationSuite.log,--log-severity=TRACE"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestInsufficientPoolCreationSuite
+        run_on_gke: true
+      - flags:
           - "--enable-buffered-read,--read-block-size-mb=8,--read-max-blocks-per-handle=20,--read-start-blocks-per-handle=2,--read-min-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestRandomReadFallbackSuite.log,--log-severity=TRACE"
           - "--client-protocol=grpc,--enable-buffered-read,--read-block-size-mb=8,--read-max-blocks-per-handle=20,--read-start-blocks-per-handle=2,--read-min-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestRandomReadFallbackSuite.log,--log-severity=TRACE"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: TestRandomReadFallbackSuite
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--enable-buffered-read,--read-block-size-mb=8,--read-max-blocks-per-handle=20,--read-start-blocks-per-handle=2,--read-min-blocks-per-handle=2,--enable-kernel-reader=false,--log-file=/gcsfuse-tmp/TestRandomReadFallbackSuite.log,--log-severity=TRACE"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: TestRandomReadFallbackSuite
         run_on_gke: true
 
@@ -1096,6 +2104,17 @@ negative_stat_cache:
         run: "TestDisabledNegativeStatCacheTest"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-negative-ttl-secs=0"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "TestDisabledNegativeStatCacheTest"
+        run_on_gke: true
+      - flags:
           - "--metadata-cache-negative-ttl-secs=5"
         compatible:
           flat: true
@@ -1104,11 +2123,33 @@ negative_stat_cache:
         run: "TestFiniteNegativeStatCacheTest"
         run_on_gke: true
       - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-negative-ttl-secs=5"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: "TestFiniteNegativeStatCacheTest"
+        run_on_gke: true
+      - flags:
           - "--metadata-cache-negative-ttl-secs=-1"
         compatible:
           flat: true
           hns: true
           zonal: true
+        run: "TestInfiniteNegativeStatCacheTest"
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--metadata-cache-negative-ttl-secs=-1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run: "TestInfiniteNegativeStatCacheTest"
         run_on_gke: true
 
@@ -1125,6 +2166,17 @@ managed_folders:
           hns: true
           zonal: true
         run_on_gke: false
+      - run: TestManagedFolders_FolderViewPermission
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--key-file=${KEY_FILE},--rename-dir-limit=3"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
       - run: TestEnableEmptyManagedFoldersTrue
         flags:
           - "--implicit-dirs,--enable-empty-managed-folders"
@@ -1132,6 +2184,17 @@ managed_folders:
           flat: true
           hns: true
           zonal: true
+        run_on_gke: false
+      - run: TestEnableEmptyManagedFoldersTrue
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--enable-empty-managed-folders"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
         run_on_gke: false
       - run: TestManagedFolders_FolderAdminPermission
         flags:
@@ -1141,37 +2204,74 @@ managed_folders:
           hns: true
           zonal: true
         run_on_gke: false
+      - run: TestManagedFolders_FolderAdminPermission
+        flags:
+          - "--enable-experimental-pirlo,--implicit-dirs,--key-file=${KEY_FILE},--rename-dir-limit=5,--stat-cache-ttl=0"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run_on_gke: false
 
 concurrent_operations:
- - mounted_directory: "${MOUNTED_DIR}"
-   test_bucket: "${BUCKET_NAME}"
-   configs:
-     - flags:
-       - ""
-       - "--file-cache-cache-file-for-range-read=true --file-cache-enable-parallel-downloads=true --enable-kernel-reader=false --cache-dir=/gcsfuse-tmp/read_large_files"
-       - "--enable-buffered-read --enable-kernel-reader=false --enable-metadata-prefetch"
-       compatible:
-         flat: true
-         hns: true
-         zonal: true
-       run: TestConcurrentRead
-       run_on_gke: true
-     - flags:
-       - "--enable-kernel-reader=false"
-       compatible:
-         flat: false
-         hns: false
-         zonal: true
-       run: TestConcurrentRead
-       run_on_gke: true
-     - flags:
-       - "--kernel-list-cache-ttl-secs=0 --enable-metadata-prefetch"
-       - "--kernel-list-cache-ttl-secs=0 --enable-metadata-prefetch --client-protocol=grpc"
-       - "--kernel-list-cache-ttl-secs=-1"
-       - "--kernel-list-cache-ttl-secs=-1 --client-protocol=grpc"
-       compatible:
-         flat: true
-         hns: true
-         zonal: true
-       run: TestConcurrentListing
-       run_on_gke: true
+  - mounted_directory: "${MOUNTED_DIR}"
+    test_bucket: "${BUCKET_NAME}"
+    configs:
+      - flags:
+          - ""
+          - "--file-cache-cache-file-for-range-read=true,--file-cache-enable-parallel-downloads=true,--enable-kernel-reader=false,--cache-dir=/gcsfuse-tmp/read_large_files"
+          - "--enable-buffered-read,--enable-kernel-reader=false,--enable-metadata-prefetch"
+        compatible:
+          flat: true
+          hns: true
+          zonal: true
+        run: TestConcurrentRead
+        run_on_gke: true
+      - flags:
+          - "--enable-kernel-reader=false"
+        compatible:
+          flat: false
+          hns: false
+          zonal: true
+        run: TestConcurrentRead
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo"
+          - "--enable-experimental-pirlo,--file-cache-cache-file-for-range-read=true,--file-cache-enable-parallel-downloads=true,--enable-kernel-reader=false,--cache-dir=/gcsfuse-tmp/read_large_files"
+          - "--enable-experimental-pirlo,--enable-buffered-read,--enable-kernel-reader=false,--enable-metadata-prefetch"
+          - "--enable-experimental-pirlo,--enable-kernel-reader=false"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestConcurrentRead
+        run_on_gke: true
+      - flags:
+          - "--kernel-list-cache-ttl-secs=0,--enable-metadata-prefetch"
+          - "--kernel-list-cache-ttl-secs=0,--enable-metadata-prefetch,--client-protocol=grpc"
+          - "--kernel-list-cache-ttl-secs=-1"
+          - "--kernel-list-cache-ttl-secs=-1,--client-protocol=grpc"
+        compatible:
+          flat: true
+          hns: true
+          zonal: true
+        run: TestConcurrentListing
+        run_on_gke: true
+      - flags:
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=0,--enable-metadata-prefetch"
+          - "--enable-experimental-pirlo,--kernel-list-cache-ttl-secs=-1"
+        run_on_pirlo:
+          flat:
+            same_zone: true
+            different_zone: false
+          hns:
+            same_zone: true
+            different_zone: false
+        run: TestConcurrentListing
+        run_on_gke: true
