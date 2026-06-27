@@ -136,4 +136,3 @@ func DeleteDirOnGCS(ctx context.Context, storageClient *gcsstorage.Client, relat
 		controlClient.Close()
 	}
 }
-
