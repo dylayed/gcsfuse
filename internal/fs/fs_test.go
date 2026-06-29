@@ -370,6 +370,9 @@ type fakeBucketManager struct {
 	chunkRetryDeadlineSecs   int64
 	chunkTransferTimeoutSecs int64
 	tmpObjectPrefix          string
+	// onlyDir, when non-empty, restricts the bucket to this prefix (mirrors
+	// --only-dir). SetUpBucket wraps the resolved bucket in a prefix bucket.
+	onlyDir string
 }
 
 func (bm *fakeBucketManager) ShutDown() {}
@@ -379,6 +382,11 @@ func (bm *fakeBucketManager) SetUpBucket(
 	name string, isMultibucketMount bool, _ metrics.MetricHandle) (sb gcsx.SyncerBucket, err error) {
 	bucket, ok := bm.buckets[name]
 	if ok {
+		if bm.onlyDir != "" {
+			if bucket, err = gcsx.NewPrefixBucket(path.Clean(bm.onlyDir)+"/", bucket); err != nil {
+				return
+			}
+		}
 		sb = gcsx.NewSyncerBucket(
 			bm.appendThreshold,
 			bm.chunkRetryDeadlineSecs,
